@@ -1,3 +1,23 @@
+# INDEX #
+
+* [PROCEDURE send_sms](#procedure-send_sms)
+* [PROCEDURE send_mms](#procedure-send_mms)
+* [PROCEDURE send_voice](#procedure-send_voice)
+
+**Message queue/job management**
+* [PROCEDURE create_queue](#procedure-create_queue)
+* [PROCEDURE drop_queue](#procedure-drop_queue)
+* [PROCEDURE purge_queue](#procedure-purge_queue)
+* [PROCEDURE push_queue](#procedure-push_queue)
+* [PROCEDURE create_job](#procedure-create_job)
+* [PROCEDURE drop_job](#procedure-drop_job)
+* [PROCEDURE purge_logs](#procedure-purge_logs)
+* [PROCEDURE create_purge_job](#procedure-create_purge_job)
+* [PROCEDURE drop_purge_job](#procedure-drop_purge_job)
+
+**Other**
+* [PROCEDURE init](#procedure-init)
+
 ## PROCEDURE send_sms ##
 
 Send a message by SMS.
@@ -10,6 +30,112 @@ Send a message by SMS.
 * **p_reply_email** - (optional) email to send any replies to
 * **p_custom_string** - (optional) any tracking data for the message
 * **p_priority** - priority for the queue; lower numbers are pulled from the queue first. Default is 3.
+
+## PROCEDURE send_mms ##
+
+Send a multi-media message by MMS.
+
+## PROCEDURE send_voice ##
+
+Send a text-to-voice message to a phone number.
+
+## PROCEDURE create_queue ##
+
+Create the queue and related queue table for asynchronous messages. The queue is a required component for the API. The procedure has the following optional parameters:
+
+* **p_max_retries** - (default is 10) allow this many failures before giving up on a message
+* **p_retry_delay** - (default is 60) wait this many seconds before trying a failed message again
+
+```
+exec clicksend_pkg.create_queue;
+```
+
+## PROCEDURE drop_queue ##
+
+Drop the queue and related queue table.
+
+```
+exec clicksend_pkg.drop_queue;
+```
+
+## PROCEDURE purge_queue ##
+
+Purge any expired (failed) messages stuck in the queue. It takes the following optional parameter:
+
+* **p_msg_state** (default is EXPIRED) - msg_state to purge; NULL means ALL messages in the queue get dropped
+
+```
+exec clicksend_pkg.purge_queue;
+```
+
+## PROCEDURE push_queue ##
+
+Send all messages in the queue. This can be done synchronously or asynchronously. This pulls any messages from the queue in order of priority, enqueue time, and calls the Clicksend API for each.
+
+If the call to Clicksend fails on any particular message, it will stop further processing (messages sent up to that point will be successful). The failed message will be delayed in the queue for at least 10 seconds, and retried a maximum of 60 times before being dumped in the exception queue.
+
+* **p_asynchronous** (default is TRUE)
+
+If `p_asynchronous = FALSE` (i.e. synchronous), the session will be COMMITted first and the queue processed in the calling session. The calling process will wait until the queue has been processed. This is the recommended setting for calling [`push_queue`](#procedure-push_queue) from a job set up for this purpose.
+
+```
+exec clicksend_pkg.push_queue(p_asynchronous => false);
+```
+
+If `p_asynchronous = TRUE` (i.e. asynchronous), no COMMIT is issued and the queue will be processed in a separate session (via DBMS_JOB) after the session has issued a COMMIT. If the session issues a ROLLBACK, the queue will not be processed. This is the recommended setting for calling push_queue from an application process.
+
+```
+begin
+  clicksend_pkg.send_xxx(...);
+  clicksend_pkg.push_queue;
+end;
+```
+
+## PROCEDURE create_job ##
+
+Create a scheduler job to periodically call [`push_queue`](#procedure-push_queue). It takes one parameter:
+
+* **p_repeat_interval** - Override the default frequency for the job. The default frequency is every 5 minutes.
+
+> NOTE: if you decide to not create a job to periodically call [`push_queue`](#procedure-push_queue), you must call it in your code every time you send a message.
+
+```
+exec clicksend_pkg.create_job (p_repeat_interval => 'FREQ=MINUTELY;INTERVAL=10;');
+```
+
+## PROCEDURE drop_job ##
+
+Drop the scheduler job which calls [`push_queue`](#procedure-push_queue).
+
+```
+exec clicksend_pkg.drop_job;
+```
+
+## PROCEDURE purge_logs ##
+
+Delete `clicksend_msg_log` where `requested_ts` is older than the selected retention period. Issues a COMMIT.
+
+* **p_log_retention_days** - override the default log retention period (number of days); if not set, the current setting is used; if that's not set, the default is 30 days.
+
+```
+exec clicksend_pkg.purge_logs (p_log_retention_days => 25);
+```
+
+## PROCEDURE create_purge_job ##
+
+Create a job to periodically call [`purge_logs`](#procedure-purge_logs). Default is to run every Sunday at 12am.
+
+```
+exec clicksend_pkg.create_purge_job (p_repeat_interval => 'FREQ=DAILY;BYHOUR=0;');
+```
+
+## PROCEDURE drop_purge_job ##
+
+Drop the job that calls [`purge_logs`](#procedure-purge_logs).
+
+```
+exec clicksend_pkg.drop_purge_job;
+```
 
 ## PROCEDURE init ##
 

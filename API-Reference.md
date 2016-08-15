@@ -65,7 +65,7 @@ Send a text-to-voice message to a phone number.
 
 ## FUNCTION get_account_details ##
 
-Returns a JSON string with details of your account, including stats and account balance.
+Returns a JSON string with details of your account, including stats and account balance. Refer to the [Clicksend documentation](http://docs.clicksend.apiary.io/#reference/account/account-collection/get-account) for the format of the string.
 
 ## FUNCTION get_credit_balance ##
 

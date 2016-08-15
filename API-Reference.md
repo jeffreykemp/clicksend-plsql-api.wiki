@@ -4,6 +4,10 @@
 * [PROCEDURE send_mms](#procedure-send_mms)
 * [PROCEDURE send_voice](#procedure-send_voice)
 
+**Account info**
+* [FUNCTION get_account_details](#function-get_account_details)
+* [FUNCTION get_credit_balance](#function-get_credit_balance)
+
 **Message queue/job management**
 * [PROCEDURE create_queue](#procedure-create_queue)
 * [PROCEDURE drop_queue](#procedure-drop_queue)
@@ -22,7 +26,7 @@
 
 Send a message by SMS.
 
-* **p_mobile** - recipient's mobile phone number - preferably international no. starting with +
+* **p_mobile** - recipient's mobile phone number (preferably international no. starting with `+`)
 * **p_message** - message text, max 960 characters
 * **p_sender** - sender name or phone number
 * **p_schedule_dt** - (optional) date/time to schedule (default is immediate)
@@ -35,9 +39,37 @@ Send a message by SMS.
 
 Send a multi-media message by MMS.
 
+* **p_mobile** - recipient's mobile phone number (preferably international no. starting with `+`)
+* **p_subject** - subject line, max 20 characters 
+* **p_message** - message text, max 1500 characters
+* **p_media_file_url** - link to a jpg or gif file, up to 250kB, anything else must be converted first; some devices only accept up to 30kB
+* **p_sender** - sender name or phone number
+* **p_schedule_dt** - (optional) date/time to schedule (default is immediate)
+* **p_country** - (optional) country of recipient number
+* **p_reply_email** - (optional) email to send any replies to
+* **p_custom_string** - (optional) any tracking data for the message
+* **p_priority** - priority for the queue; lower numbers are pulled from the queue first. Default is 3.
+
 ## PROCEDURE send_voice ##
 
 Send a text-to-voice message to a phone number.
+
+* **p_phone_no** - phone number to call (preferably international number starting with `+`)
+* **p_message** - message (to be converted to speech) max 1200 characters
+* **p_voice_lang** - [language code](http://docs.clicksend.apiary.io/#reference/voice/voice-languages/voice-languages)
+* **p_voice_gender** - (optional) `'male'` or `'female'` - default to global setting
+* **p_schedule_dt** - (optional) date/time to schedule (default is immediate)
+* **p_country** - (optional) country of recipient number
+* **p_custom_string** - (optional) any tracking data for the message
+* **p_priority** - priority for the queue; lower numbers are pulled from the queue first. Default is 3.
+
+## FUNCTION get_account_details ##
+
+Returns a JSON string with details of your account, including stats and account balance.
+
+## FUNCTION get_credit_balance ##
+
+Returns your account balance (numeric).
 
 ## PROCEDURE create_queue ##
 

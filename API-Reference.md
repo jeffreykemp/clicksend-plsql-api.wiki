@@ -35,13 +35,14 @@ Send a message by SMS.
 * **p_custom_string** - (optional) any tracking data for the message
 * **p_priority** - priority for the queue; lower numbers are pulled from the queue first. Default is 3.
 
-Example
+Example (+61411111111 is a free test number, no msg will be sent or charged)
 ```
 begin
   clicksend_pkg.send_sms
     (p_sender  => 'Mr Tester'
-    ,p_mobile  => '+61411111111' -- +61411111111 is a free test number, no msg will be sent or charged
-    ,p_message => 'Hi, message sent at ' || to_char(systimestamp,'DD/MM/YYYY HH24:MI:SS.FF')
+    ,p_mobile  => '+61411111111'
+    ,p_message => 'Hi, message sent at '
+               || to_char(systimestamp,'DD/MM/YYYY HH24:MI:SS.FF')
     );
   clicksend_pkg.push_queue;
   commit;
@@ -63,14 +64,15 @@ Send a multi-media message by MMS.
 * **p_custom_string** - (optional) any tracking data for the message
 * **p_priority** - priority for the queue; lower numbers are pulled from the queue first. Default is 3.
 
-Example:
+Example (+61411111111 is a free test number, no msg will be sent or charged)
 ```
 begin
   clicksend_pkg.send_mms
     (p_sender         => 'Mr Tester'
-    ,p_mobile         => '+61411111111' -- +61411111111 is a free test number, no msg will be sent or charged
+    ,p_mobile         => '+61411111111' -- 
     ,p_subject        => 'testing mms'
-    ,p_message        => 'testing ' || to_char(systimestamp,'DD/MM/YYYY HH24:MI:SS.FF')
+    ,p_message        => 'testing '
+                      || to_char(systimestamp,'DD/MM/YYYY HH24:MI:SS.FF')
     ,p_media_file_url => 'https://s3-ap-southeast-2.amazonaws.com/jk64/jk64logo.jpg'
     );
   clicksend_pkg.push_queue;
@@ -91,11 +93,11 @@ Send a text-to-voice message to a phone number.
 * **p_custom_string** - (optional) any tracking data for the message
 * **p_priority** - priority for the queue; lower numbers are pulled from the queue first. Default is 3.
 
-Example:
+Example (+61411111111 is a free test number, no msg will be sent or charged)
 ```
 begin
   clicksend_pkg.send_voice
-    (p_phone_no     => '+61411111111' -- +61411111111 is a free test number, no msg will be sent or charged
+    (p_phone_no     => '+61411111111'
     ,p_message      => 'Hello. This message was sent on '
                     || to_char(systimestamp,'fmDay DD Month YYYY "at" HH:MI am, SS "seconds"')
                     || '. Have a nice day.'
@@ -120,7 +122,7 @@ end;
 
 ## FUNCTION get_credit_balance ##
 
-Returns your account balance (numeric).
+Returns your account balance (numeric) in your account's currency.
 
 ```
 select clicksend_pkg.get_credit_balance from dual;

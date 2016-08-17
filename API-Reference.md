@@ -35,6 +35,19 @@ Send a message by SMS.
 * **p_custom_string** - (optional) any tracking data for the message
 * **p_priority** - priority for the queue; lower numbers are pulled from the queue first. Default is 3.
 
+Example
+```
+begin
+  clicksend_pkg.send_sms
+    (p_sender  => 'Mr Tester'
+    ,p_mobile  => '+61411111111' -- +61411111111 is a free test number, no msg will be sent or charged
+    ,p_message => 'Hi, message sent at ' || to_char(systimestamp,'DD/MM/YYYY HH24:MI:SS.FF')
+    );
+  clicksend_pkg.push_queue;
+  commit;
+end;
+```
+
 ## PROCEDURE send_mms ##
 
 Send a multi-media message by MMS.
@@ -50,6 +63,21 @@ Send a multi-media message by MMS.
 * **p_custom_string** - (optional) any tracking data for the message
 * **p_priority** - priority for the queue; lower numbers are pulled from the queue first. Default is 3.
 
+Example:
+```
+begin
+  clicksend_pkg.send_mms
+    (p_sender         => 'Mr Tester'
+    ,p_mobile         => '+61411111111' -- +61411111111 is a free test number, no msg will be sent or charged
+    ,p_subject        => 'testing mms'
+    ,p_message        => 'testing ' || to_char(systimestamp,'DD/MM/YYYY HH24:MI:SS.FF')
+    ,p_media_file_url => 'https://s3-ap-southeast-2.amazonaws.com/jk64/jk64logo.jpg'
+    );
+  clicksend_pkg.push_queue;
+  commit;
+end;
+```
+
 ## PROCEDURE send_voice ##
 
 Send a text-to-voice message to a phone number.
@@ -63,13 +91,40 @@ Send a text-to-voice message to a phone number.
 * **p_custom_string** - (optional) any tracking data for the message
 * **p_priority** - priority for the queue; lower numbers are pulled from the queue first. Default is 3.
 
+Example:
+```
+begin
+  clicksend_pkg.send_voice
+    (p_phone_no     => '+61411111111' -- +61411111111 is a free test number, no msg will be sent or charged
+    ,p_message      => 'Hello. This message was sent on '
+                    || to_char(systimestamp,'fmDay DD Month YYYY "at" HH:MI am, SS "seconds"')
+                    || '. Have a nice day.'
+    ,p_voice_lang   => 'en-gb' -- British English
+    ,p_voice_gender => 'male'
+    ,p_schedule_dt  => sysdate + interval '2' minute
+    );
+  clicksend_pkg.push_queue;
+  commit;
+end;
+```
+
 ## FUNCTION get_account_details ##
 
 Returns a JSON string with details of your account, including stats and account balance. Refer to the [Clicksend documentation](http://docs.clicksend.apiary.io/#reference/account/account-collection/get-account) for the format of the string.
 
+```
+begin
+  dbms_output.put_line( clicksend_pkg.get_account_details );
+end;
+```
+
 ## FUNCTION get_credit_balance ##
 
 Returns your account balance (numeric).
+
+```
+select clicksend_pkg.get_credit_balance from dual;
+```
 
 ## PROCEDURE create_queue ##
 
@@ -185,3 +240,21 @@ Configure the Clicksend API for your environment. Any parameter may be changed a
 * **p_voice_preamble** - text to prefix all voice calls (default is `'.....'` which puts a pause at the start)
 * **p_log_retention_days** - number of days to retain email logs (used by purge_logs)
 * **p_queue_expiration** - failed emails wait in the queue for this many seconds (default is 24 hours)
+
+Examples:
+```
+begin
+  clicksend_pkg.init
+    (p_clicksend_username   => '...your Clicksend username...'
+    ,p_clicksend_secret_key => '...your Clicksend API key...');
+end;
+```
+
+```
+begin
+  clicksend_pkg.init
+    (p_default_country      => 'US'
+    ,p_default_voice_lang   => 'en-us'
+    ,p_default_voice_gender => 'female');
+end;
+```

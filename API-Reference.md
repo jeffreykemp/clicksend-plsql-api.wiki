@@ -243,7 +243,7 @@ Configure the Clicksend API for your environment. Any parameter may be changed a
 * **p_log_retention_days** - number of days to retain email logs (used by purge_logs)
 * **p_queue_expiration** - failed emails wait in the queue for this many seconds (default is 24 hours)
 
-Examples:
+Set your clicksend parameters (required):
 ```
 begin
   clicksend_pkg.init
@@ -252,11 +252,11 @@ begin
 end;
 ```
 
+Set defaults for [`send_voice`](#procedure-send_voice):
 ```
 begin
   clicksend_pkg.init
-    (p_default_country      => 'US'
-    ,p_default_voice_lang   => 'en-us'
+    (p_default_voice_lang   => 'en-us'
     ,p_default_voice_gender => 'female');
 end;
 ```

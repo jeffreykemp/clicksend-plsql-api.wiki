@@ -252,6 +252,23 @@ begin
 end;
 ```
 
+Set up for Method 1 (Oracle Wallet)
+```
+begin
+  clicksend_pkg.init
+    (p_wallet_path     => '...your wallet path...'
+    ,p_wallet_password => '...your wallet password...');
+end;
+```
+
+Set up for Method 2 (Reverse Proxy)
+```
+begin
+  clicksend_pkg.init
+    (p_api_url => 'http://api.mydomain.com/clicksend/v3/');
+end;
+```
+
 Set defaults for [`send_voice`](#procedure-send_voice):
 ```
 begin

@@ -157,4 +157,4 @@ end;
 
 ## STEP 8: Test the API ##
 
-You may adapt and use the supplied [test script](/jeffreykemp/clicksend-plsql-api/blob/master/test_clicksend.sql) if you wish.
+You may adapt and use the examples in the [API Documentation](api-documentation) if you wish.

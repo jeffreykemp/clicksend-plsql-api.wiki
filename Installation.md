@@ -110,7 +110,7 @@ If your schema has an older version of the clicksend API installed, uninstall it
 @uninstall.sql
 ```
 
-> WARNING: this will drop all old email logs and any emails waiting in the queue to be processed.
+> WARNING: this will drop all old message logs and any messages waiting in the queue to be processed.
 
 ## STEP 6: Install the API ##
 

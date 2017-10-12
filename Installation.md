@@ -25,7 +25,7 @@
 ```
 To run these grants you can use [this script](/jeffreykemp/clicksend-plsql-api/blob/master/grants.sql) if you wish.
 
-The package also uses the Apex package `apex_json`, which is usually granted to public already anyway.
+The package also uses the APEX package `apex_json`, which is usually granted to public already anyway.
 
 ## STEP 3: Set up https connectivity to Clicksend server ##
 

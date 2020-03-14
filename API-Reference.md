@@ -7,6 +7,7 @@
 **Account info**
 * [FUNCTION get_account_details](#function-get_account_details)
 * [FUNCTION get_credit_balance](#function-get_credit_balance)
+* [FUNCTION get_sms_history](#function-get_sms_history)
 
 **Message queue/job management**
 * [PROCEDURE create_queue](#procedure-create_queue)
@@ -128,6 +129,14 @@ Returns your account balance (numeric) in your account's currency.
 select clicksend_pkg.get_credit_balance from dual;
 ```
 
+## FUNCTION get_sms_history ##
+
+Returns a log of messages sent from your clicksend account (regardless of whether via this API or otherwise).
+
+```
+select * from table(clicksend_pkg.get_sms_history(sysdate-100,sysdate));
+```
+
 ## PROCEDURE create_queue ##
 
 Create the queue and related queue table for asynchronous messages. The queue is a required component for the API. The procedure has the following optional parameters:
@@ -242,6 +251,8 @@ Configure the Clicksend API for your environment. Any parameter may be changed a
 * **p_voice_preamble** - text to prefix all voice calls (default is `'.....'` which puts a pause at the start)
 * **p_log_retention_days** - number of days to retain email logs (used by purge_logs)
 * **p_queue_expiration** - failed emails wait in the queue for this many seconds (default is 24 hours)
+* **p_prod_instance_name** - database name to be considered as your "production" environment
+* **p_non_prod_recipient** - recipient mobile number for all test mobiles (i.e. those sent from any database OTHER than your "production" environment)
 
 Set your clicksend parameters (required):
 ```
